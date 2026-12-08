@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_190000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -141,6 +141,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_180000) do
     t.datetime "updated_at", null: false
     t.boolean "admin", default: false, null: false
     t.datetime "last_signed_in_at"
+    t.string "timezone", default: "UTC", null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
