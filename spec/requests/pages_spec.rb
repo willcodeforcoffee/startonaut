@@ -55,6 +55,52 @@ RSpec.describe "Pages", type: :request do
     end
   end
 
+  describe "GET /pages/:segment" do
+    let(:page) { FactoryBot.create(:page, user: authentication_user, name: "Work") }
+
+    it "shows the bookmarks of its widgets in order" do
+      travel_to Time.utc(2026, 12, 7, 12) do
+        sign_in_as(authentication_user)
+        widget = FactoryBot.create(:tag_widget, page: page)
+        FactoryBot.create(:today_widget, page: page)
+        FactoryBot.create(:bookmark, user: authentication_user, title: "Tagged Bookmark", tags: [ widget.tag ])
+
+        get "/pages/work"
+
+        expect(response.body).to include("<title>Work</title>", "Tagged Bookmark")
+        expect(response.body.index("##{widget.tag.name}</h2>")).to be < response.body.index("#monday</h2>")
+      end
+    end
+
+    it "responds with 404 for an unknown segment or another user's page" do
+      FactoryBot.create(:page, user: FactoryBot.create(:user, :with_faker_email), name: "Secret")
+
+      get "/pages/unknown"
+      expect(response).to have_http_status(:not_found)
+      get "/pages/secret"
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "is linked in the navbar" do
+      page
+      get "/pages"
+      expect(response.body).to include('href="/pages/work"')
+    end
+  end
+
+  describe "GET /" do
+    it "redirects to the Start Page without a home page" do
+      get "/"
+      expect(response).to redirect_to(pages_path)
+    end
+
+    it "redirects to the user's home page" do
+      FactoryBot.create(:page, user: authentication_user, name: "Work", home: true)
+      get "/"
+      expect(response).to redirect_to("/pages/work")
+    end
+  end
+
   describe "POST /pages/search" do
     it "redirects to the pages index with the q parameter" do
       post "/pages/search", params: { q: "ruby" }

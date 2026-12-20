@@ -3,6 +3,13 @@ Rails.application.routes.draw do
   get "export_bookmarks/show"
   resources :account, only: [ :index ]
   resource :settings, only: [ :show, :update ]
+  namespace :settings do
+    resources :pages, except: [ :show ] do
+      resources :widgets, only: [ :create, :update, :destroy ] do
+        patch :move, on: :member
+      end
+    end
+  end
   resources :tags do
     collection do
       get :search
@@ -30,7 +37,7 @@ Rails.application.routes.draw do
 
   # Bookmark import routes
   resources :import_bookmarks, only: [ :new, :create ]
-  resources :pages, only: [ :index ] do
+  resources :pages, only: [ :index, :show ], param: :segment do
     collection do
       post :search
     end

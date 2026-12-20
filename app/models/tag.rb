@@ -14,6 +14,7 @@ class Tag < ApplicationRecord
 
   belongs_to :user
   has_and_belongs_to_many :bookmarks
+  has_many :widgets, dependent: :destroy
 
   validates :name, presence: true, uniqueness: { scope: :user_id }
   validates :user, presence: true

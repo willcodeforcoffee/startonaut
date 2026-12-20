@@ -2,7 +2,10 @@ class HomeController < ApplicationController
   allow_unauthenticated_access
 
   def index
-    return redirect_to pages_path if authenticated?
+    if authenticated?
+      home_page = Current.user.home_page
+      return redirect_to(home_page ? page_path(home_page.segment) : pages_path)
+    end
 
     render :index
   end

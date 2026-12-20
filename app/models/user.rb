@@ -2,6 +2,7 @@ class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy
   has_many :bookmarks, dependent: :destroy
+  has_many :pages, dependent: :destroy
   has_many :tags, dependent: :destroy
 
   validates :email_address, presence: true, uniqueness: true
@@ -40,6 +41,11 @@ class User < ApplicationRecord
   # The user's time zone as an ActiveSupport::TimeZone, falling back to the app default
   def time_zone
     ActiveSupport::TimeZone[timezone] || Time.zone
+  end
+
+  # The custom page the user lands on, or nil when they use the built-in Start Page
+  def home_page
+    pages.find_by(home: true)
   end
 
   # The name of the day (e.g. "monday") in the user's time zone

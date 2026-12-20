@@ -1,0 +1,34 @@
+<% content_for :title, "Pages" %>
+<div class="w-full">
+  <% if notice.present? %>
+    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
+  <% end %>
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="font-bold text-4xl">Pages</h1>
+    <%= primary_link_to "New page", new_settings_page_path %>
+  </div>
+  <div id="pages" class="min-w-full divide-y divide-gray-200">
+    <% if @pages.any? %>
+      <% @pages.each do |page| %>
+        <div id="<%= dom_id page %>" class="flex flex-col sm:flex-row gap-4 justify-between sm:items-center py-5">
+          <div>
+            <strong class="block font-medium">
+              <%= page.name %>
+              <% if page.home? %>
+                <span class="ml-2 px-2 py-0.5 rounded-md text-sm bg-bright-turquoise-800">Home page</span>
+              <% end %>
+            </strong>
+            <span class="text-baby-powder-300"><%= page_path(page.segment) %></span>
+          </div>
+          <div class="flex gap-2">
+            <%= primary_link_to "Show", page_path(page.segment) %>
+            <%= default_link_to "Edit", edit_settings_page_path(page) %>
+            <%= danger_button_to "Delete", settings_page_path(page), method: :delete, form: { data: { turbo_confirm: "Delete this page and its widgets?" } } %>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="text-center my-10">No pages yet.</p>
+    <% end %>
+  </div>
+</div>

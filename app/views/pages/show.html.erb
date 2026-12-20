@@ -1,0 +1,14 @@
+<% content_for :title, @page.name %>
+<div class="w-full font-pt-sans">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="font-bold text-4xl"><%= @page.name %></h1>
+    <%= default_link_to "Edit page", edit_settings_page_path(@page) %>
+  </div>
+  <% if @widgets.any? %>
+    <% @widgets.each do |widget| %>
+      <%= render "icon_panel", title: "##{widget.tag_name}", bookmarks: widget.bookmarks.to_a %>
+    <% end %>
+  <% else %>
+    <p class="text-center my-10">This page has no widgets yet.</p>
+  <% end %>
+</div>
