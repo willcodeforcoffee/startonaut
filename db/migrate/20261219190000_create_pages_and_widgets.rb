@@ -36,5 +36,6 @@ class CreatePagesAndWidgets < ActiveRecord::Migration[8.1]
   def down
     drop_table :widgets
     drop_table :pages
+    rename_table :legacy_pages, :pages if table_exists?(:legacy_pages)
   end
 end
