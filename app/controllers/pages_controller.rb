@@ -2,7 +2,8 @@ class PagesController < ApplicationController
   def index
     bookmarks = Current.user.bookmarks.tagged_with_all(selected_tag_names).order(created_at: :desc)
     @read_later_bookmarks = bookmarks.tagged_with_all(Tag::READ_LATER).to_a
-    @today_bookmarks = bookmarks.tagged_with_all(Tag.todays_name).to_a
+    @todays_tag_name = Current.user.todays_tag_name
+    @today_bookmarks = bookmarks.tagged_with_all(@todays_tag_name).to_a
 
     @bookmarks = params[:q].present? ? bookmarks.search_by_title(params[:q]) : bookmarks
 

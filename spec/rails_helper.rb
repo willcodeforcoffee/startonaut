@@ -69,6 +69,9 @@ RSpec.configure do |config|
 
   # Filter lines from Rails gems in backtraces.
   config.filter_rails_from_backtrace!
+
+  # Allows specs to use travel_to to test time-dependent behaviour
+  config.include ActiveSupport::Testing::TimeHelpers
   # arbitrary gems may also be filtered via:
   # config.filter_gems_from_backtrace("gem name")
 end

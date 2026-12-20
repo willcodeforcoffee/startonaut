@@ -26,4 +26,27 @@ RSpec.describe Tag, type: :model do
       expect(tag.name).to eq("test")
     end
   end
+
+  describe "today's tag" do
+    # Sunday in UTC, already Monday in Kiritimati (UTC+14)
+    around { |example| travel_to(Time.utc(2026, 12, 6, 23, 30)) { example.run } }
+
+    let(:user) { create(:user, timezone: "Pacific/Kiritimati") }
+
+    it "defaults to UTC when there is no current user" do
+      expect(Tag.todays_name).to eq("sunday")
+    end
+
+    it "uses the current user's time zone" do
+      Current.session = user.sessions.create!
+      expect(Tag.todays_name).to eq("monday")
+      expect(user.tags.today_tag.pluck(:name)).to eq([ "monday" ])
+    end
+
+    it "accepts an explicit time zone" do
+      zone = ActiveSupport::TimeZone["America/New_York"]
+      expect(Tag.todays_name(zone)).to eq("sunday")
+      expect(user.tags.today_tag(user.time_zone).pluck(:name)).to eq([ "monday" ])
+    end
+  end
 end
