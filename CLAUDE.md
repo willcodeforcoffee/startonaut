@@ -74,10 +74,12 @@ is included in `ApplicationController` and requires authentication on every acti
 ### Core Models
 
 ```ruby
-User -> has_many :bookmarks, :sessions, :tags
+User -> has_many :bookmarks, :sessions, :tags, :pages
 Bookmark -> belongs_to :user; has_and_belongs_to_many :tags; has_many :feed_articles
 Tag -> belongs_to :user; has_and_belongs_to_many :bookmarks
 FeedArticle -> belongs_to :bookmark  (unique guid per bookmark)
+Page -> belongs_to :user; has_many :widgets
+Widget (STI: TagWidget, TodayWidget) -> belongs_to :page; belongs_to :tag (TagWidget only)
 ```
 
 - `Bookmark#tag_list=` accepts a comma-separated string, splitting/downcasing/`find_or_create_by`-ing
@@ -94,6 +96,18 @@ FeedArticle -> belongs_to :bookmark  (unique guid per bookmark)
   and the `Tag.today_tag` scope accept an optional time zone (defaulting to the current user's).
 - `Bookmark#after_create` enqueues `DownloadFaviconsJob` to fetch favicon/apple-touch-icon
   asynchronously (stored via ActiveStorage as `bookmark.icon` / `bookmark.apple_touch_icon`).
+
+### Custom Pages
+
+Users build their own pages from widgets, shown at `/pages/:segment` (`pages#show`) and managed at
+`/settings/pages` (`Settings::PagesController`, `Settings::WidgetsController`).
+- `Page#segment` defaults to the name via `Page.segment_for`; `page_segment_controller.js` previews the
+  same rule, so change both together. Build links with `page_path(page.segment)`, not `page_path(page)`.
+- `Page#home` marks the page `/` redirects to (at most one per user); without one, users land on the
+  built-in Start Page (`pages#index`).
+- To add a widget, subclass `Widget` with a `#tag_name`, add it to `Widget::TYPES`, and add it to
+  `settings/pages/_widgets.html.erb`.
+- Widgets are reordered with buttons or by dragging (SortableJS, vendored in `vendor/javascript`).
 
 ### Feed Reader
 
@@ -139,7 +153,8 @@ controllers live in `app/javascript/controllers`.
 
 ### Notable Routes/Controllers
 
-- `home#index` — unauthenticated landing; redirects signed-in users to `pages#index` (the start page).
+- `home#index` — unauthenticated landing; redirects signed-in users to their home page, or
+  `pages#index` (the start page).
 - `feed_articles#index` (all of a user's articles) and nested `bookmarks/:id/feed_articles`.
 - `bookmarks#fetch_remote_bookmark` — server-side preview fetch when adding a bookmark by URL.
 - `bookmarks_favicon_proxy` (nested under `bookmarks`) — serves/proxies cached favicon images.

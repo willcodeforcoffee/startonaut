@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_190000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -108,11 +108,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_190000) do
 
   create_table "pages", force: :cascade do |t|
     t.integer "user_id", null: false
-    t.string "title"
-    t.text "description"
+    t.string "name", null: false
+    t.string "segment", null: false
+    t.boolean "home", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["user_id"], name: "index_pages_on_user_id"
+    t.index ["user_id", "name"], name: "index_pages_on_user_id_and_name", unique: true
+    t.index ["user_id", "segment"], name: "index_pages_on_user_id_and_segment", unique: true
+    t.index ["user_id"], name: "index_pages_on_user_id_where_home", unique: true, where: "home"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -145,6 +148,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_190000) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  create_table "widgets", force: :cascade do |t|
+    t.integer "page_id", null: false
+    t.integer "tag_id"
+    t.string "type", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["page_id", "position"], name: "index_widgets_on_page_id_and_position"
+    t.index ["tag_id"], name: "index_widgets_on_tag_id"
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "bookmark_clicks", "bookmarks"
@@ -153,4 +167,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_190000) do
   add_foreign_key "pages", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "tags", "users"
+  add_foreign_key "widgets", "pages"
+  add_foreign_key "widgets", "tags"
 end

@@ -1,0 +1,19 @@
+<%= form_with model: [ :settings, page ], class: "contents", data: { controller: "page-segment" } do |form| %>
+  <div class="my-5">
+    <%= form.text_field :name, required: true, data: { page_segment_target: "name", action: "page-segment#update" } %>
+  </div>
+  <div class="my-5">
+    <%= form.text_field :segment, label: "URL segment", data: { page_segment_target: "segment" } %>
+    <p class="text-gray-500 text-sm mt-1">
+      The page is shown at <%= pages_path %>/<em>segment</em>. Leave blank to base it on the name.
+    </p>
+  </div>
+  <div class="my-5">
+    <%= form.check_box :home, class: "mr-2" %>
+    <%= form.label :home, "Use as my home page", class: "text-sm font-medium" %>
+    <p class="text-gray-500 text-sm mt-1">You land on your home page after signing in. Without one, you land on the Start Page.</p>
+  </div>
+  <div class="inline">
+    <%= form.submit "Save page" %>
+  </div>
+<% end %>

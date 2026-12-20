@@ -26,8 +26,11 @@
               #<%= tag.name %>
             <% end %>
           <% end %>
-          <%= link_to pages_path, class: "text-baby-powder-50 hover:text-bright-turquoise-300 transition-colors #{'text-bright-turquoise-300' if controller_name == 'pages'}" do %>
+          <%= link_to pages_path, class: "text-baby-powder-50 hover:text-bright-turquoise-300 transition-colors #{'text-bright-turquoise-300' if current_page?(pages_path)}" do %>
             Start Page
+          <% end %>
+          <% Current.user.pages.order(:name).each do |page| %>
+            <%= link_to page.name, page_path(page.segment), class: "text-baby-powder-50 hover:text-bright-turquoise-300 transition-colors #{'text-bright-turquoise-300' if current_page?(page_path(page.segment))}" %>
           <% end %>
           <%= link_to feed_articles_path, class: "text-baby-powder-50 hover:text-bright-turquoise-300 transition-colors #{'text-bright-turquoise-300' if controller_name == 'feed_articles'}" do %>
             Feed
@@ -54,6 +57,9 @@
               <% end %>
               <%= link_to settings_path, class: "block px-4 py-2 text-sm text-bright-turquoise-300 hover:bg-rich-black-800 transition-colors #{'bg-rich-black-800' if controller_name == 'settings'}" do %>
                 Settings
+              <% end %>
+              <%= link_to settings_pages_path, class: "block px-4 py-2 text-sm text-bright-turquoise-300 hover:bg-rich-black-800 transition-colors #{'bg-rich-black-800' if controller_path == 'settings/pages'}" do %>
+                Pages
               <% end %>
               <%= link_to bookmarks_path, class: "block px-4 py-2 text-sm text-bright-turquoise-300 hover:bg-rich-black-800 transition-colors #{'bg-rich-black-800' if controller_name == 'bookmarks'}" do %>
                 Bookmarks
@@ -108,8 +114,11 @@
               #<%= tag.name %>
             <% end %>
           <% end %>
-          <%= link_to pages_path, class: "block px-3 py-2 text-baby-powder-50 hover:text-bright-turquoise-300 hover:bg-rich-black-900 rounded transition-colors #{'text-bright-turquoise-300 bg-rich-black-900' if controller_name == 'pages'}" do %>
+          <%= link_to pages_path, class: "block px-3 py-2 text-baby-powder-50 hover:text-bright-turquoise-300 hover:bg-rich-black-900 rounded transition-colors #{'text-bright-turquoise-300 bg-rich-black-900' if current_page?(pages_path)}" do %>
             Start Page
+          <% end %>
+          <% Current.user.pages.order(:name).each do |page| %>
+            <%= link_to page.name, page_path(page.segment), class: "block px-3 py-2 text-baby-powder-50 hover:text-bright-turquoise-300 hover:bg-rich-black-900 rounded transition-colors #{'text-bright-turquoise-300 bg-rich-black-900' if current_page?(page_path(page.segment))}" %>
           <% end %>
           <%= link_to feed_articles_path, class: "block px-3 py-2 text-baby-powder-50 hover:text-bright-turquoise-300 hover:bg-rich-black-900 rounded transition-colors #{'text-bright-turquoise-300 bg-rich-black-900' if controller_name == 'feed_articles'}" do %>
             Feed
@@ -136,6 +145,9 @@
               <% end %>
               <%= link_to settings_path, class: "block px-3 py-2 text-baby-powder-50 hover:text-bright-turquoise-300 hover:bg-rich-black-900 rounded transition-colors #{'text-bright-turquoise-300 bg-rich-black-900' if controller_name == 'settings'}" do %>
                 Settings
+              <% end %>
+              <%= link_to settings_pages_path, class: "block px-3 py-2 text-baby-powder-50 hover:text-bright-turquoise-300 hover:bg-rich-black-900 rounded transition-colors #{'text-bright-turquoise-300 bg-rich-black-900' if controller_path == 'settings/pages'}" do %>
+                Pages
               <% end %>
               <%= link_to bookmarks_path, class: "block px-3 py-2 text-baby-powder-50 hover:text-bright-turquoise-300 hover:bg-rich-black-900 rounded transition-colors #{'text-bright-turquoise-300 bg-rich-black-900' if controller_name == 'bookmarks'}" do %>
                 Bookmarks

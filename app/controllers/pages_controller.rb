@@ -16,6 +16,12 @@ class PagesController < ApplicationController
     @bookmarks = @bookmarks.to_a - @read_later_bookmarks - @today_bookmarks
   end
 
+  # GET /pages/:segment
+  def show
+    @page = Current.user.pages.find_by!(segment: params[:segment])
+    @widgets = @page.widgets.includes(:tag)
+  end
+
   # POST /pages/search
   def search
     redirect_to pages_path(q: params[:q].presence, tags: selected_tag_names.join(",").presence)
