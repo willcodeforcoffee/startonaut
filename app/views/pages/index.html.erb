@@ -22,7 +22,7 @@
     <%= render "icon_panel", title: "Read Later Bookmarks", bookmarks: @read_later_bookmarks %>
   <% end %>
   <% if @today_bookmarks.any? %>
-    <%= render "icon_panel", title: "##{Tag.todays_name}", bookmarks: @today_bookmarks %>
+    <%= render "icon_panel", title: "##{@todays_tag_name}", bookmarks: @today_bookmarks %>
   <% end %>
   <%= render "shared/search", path: search_pages_path, tags: selected_tag_names %>
   <!-- Main content area with bookmarks and tags sidebar -->

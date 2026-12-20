@@ -22,9 +22,12 @@ class Tag < ApplicationRecord
 
   scope :favorites, -> { where(favorite: true) }
   scope :read_later, -> { where(name: READ_LATER) }
-  scope :today_tag, -> { where(name: todays_name) }
+  scope :today_tag, ->(time_zone = nil) { where(name: todays_name(time_zone)) }
 
-  def self.todays_name
-    Date::DAYNAMES[Date.today.wday].downcase
+  # The name of the current day (e.g. "monday") in the given time zone, defaulting to the
+  # current user's (or the app's, UTC, when nobody is signed in)
+  def self.todays_name(time_zone = nil)
+    time_zone ||= Current.user&.time_zone || Time.zone
+    Date::DAYNAMES[time_zone.today.wday].downcase
   end
 end

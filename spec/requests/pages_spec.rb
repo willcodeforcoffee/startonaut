@@ -12,6 +12,26 @@ RSpec.describe "Pages", type: :request do
       expect(response).to have_http_status(:success)
     end
 
+    context "with a user time zone" do
+      it "uses the day of the user's time zone for the today tag" do
+        authentication_user.update!(timezone: "Pacific/Kiritimati")
+
+        travel_to Time.utc(2026, 12, 6, 23, 30) do
+          today_tag = authentication_user.todays_tag_name
+          expect(today_tag).to eq("monday")
+
+          tag = authentication_user.tags.find_or_create_by!(name: today_tag)
+          bookmark = FactoryBot.create(:bookmark, user: authentication_user, title: "Kiritimati Bookmark")
+          bookmark.tags << tag
+
+          get "/pages"
+
+          expect(response.body).to include("##{today_tag}")
+          expect(response.body).to include("Kiritimati Bookmark")
+        end
+      end
+    end
+
     context "with a q search parameter" do
       let!(:matching_bookmark) { FactoryBot.create(:bookmark, user: authentication_user, title: "Ruby on Rails Guides", url: "https://rubyonrails.org") }
       let!(:other_bookmark) { FactoryBot.create(:bookmark, user: authentication_user, title: "Elixir Docs", url: "https://elixir-lang.org") }
