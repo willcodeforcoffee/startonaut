@@ -55,9 +55,6 @@
               <%= link_to account_index_path, class: "block px-4 py-2 text-sm text-bright-turquoise-300 hover:bg-rich-black-800 transition-colors #{'bg-rich-black-800' if controller_name == 'account'}" do %>
                 Account
               <% end %>
-              <%= link_to settings_path, class: "block px-4 py-2 text-sm text-bright-turquoise-300 hover:bg-rich-black-800 transition-colors #{'bg-rich-black-800' if controller_name == 'settings'}" do %>
-                Settings
-              <% end %>
               <%= link_to settings_pages_path, class: "block px-4 py-2 text-sm text-bright-turquoise-300 hover:bg-rich-black-800 transition-colors #{'bg-rich-black-800' if controller_path == 'settings/pages'}" do %>
                 Pages
               <% end %>
@@ -142,9 +139,6 @@
             >
               <%= link_to account_index_path, class: "block px-3 py-2 text-baby-powder-50 hover:text-bright-turquoise-300 hover:bg-rich-black-900 rounded transition-colors #{'text-bright-turquoise-300 bg-rich-black-900' if controller_name == 'account'}" do %>
                 Account
-              <% end %>
-              <%= link_to settings_path, class: "block px-3 py-2 text-baby-powder-50 hover:text-bright-turquoise-300 hover:bg-rich-black-900 rounded transition-colors #{'text-bright-turquoise-300 bg-rich-black-900' if controller_name == 'settings'}" do %>
-                Settings
               <% end %>
               <%= link_to settings_pages_path, class: "block px-3 py-2 text-baby-powder-50 hover:text-bright-turquoise-300 hover:bg-rich-black-900 rounded transition-colors #{'text-bright-turquoise-300 bg-rich-black-900' if controller_path == 'settings/pages'}" do %>
                 Pages

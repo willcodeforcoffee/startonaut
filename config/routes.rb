@@ -2,7 +2,7 @@ Rails.application.routes.draw do
   get "export_bookmarks/index"
   get "export_bookmarks/show"
   resources :account, only: [ :index ]
-  resource :settings, only: [ :show, :update ]
+  patch "account", to: "account#update", as: nil
   namespace :settings do
     resources :pages, except: [ :show ] do
       resources :widgets, only: [ :create, :update, :destroy ] do

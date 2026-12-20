@@ -4,7 +4,25 @@
     <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
   <% end %>
   <div class="flex justify-between items-center mb-6">
-    <h1 class="font-bold text-4xl">Import / Export</h1>
+    <h1 class="font-bold text-4xl">Account</h1>
+  </div>
+  <div class="space-y-4 mb-1">
+    <div class="border border-gray-700 rounded-lg p-6 bg-rich-black-900">
+      <h2 class="text-xl font-semibold mb-2">Time Zone</h2>
+      <p class="text-baby-powder-300 mb-4">
+        Used to determine which day tag (Monday, Tuesday, ...) is active for you.
+      </p>
+      <%= form_with model: @user, url: account_index_path, method: :patch, class: "contents" do |form| %>
+        <div class="my-5 max-w-md">
+          <%= form.select :timezone,
+                grouped_options_for_select(User.timezone_groups, @user.timezone),
+                { include_blank: false } %>
+        </div>
+        <div class="inline">
+          <%= form.submit "Save Time Zone" %>
+        </div>
+      <% end %>
+    </div>
   </div>
   <div class="space-y-4">
     <div class="border border-gray-700 rounded-lg p-6 bg-rich-black-900">

@@ -89,8 +89,8 @@ Widget (STI: TagWidget, TodayWidget) -> belongs_to :page; belongs_to :tag (TagWi
   `URI::DEFAULT_PARSER.make_regexp`.
 - `Tag` defines `USER_DEFAULT_TAGS` (read later + each day of the week); new users get these
   auto-created asynchronously via `CreateDefaultUserTagsJob` (triggered from `User#after_create`).
-- `User#timezone` (an IANA zone name, e.g. `"America/New_York"`, default `"UTC"`) is set on the Settings
-  page (`/settings`, `SettingsController`). `User#time_zone` returns the matching
+- `User#timezone` (an IANA zone name, e.g. `"America/New_York"`, default `"UTC"`) is set on the Account
+  page (`/account`, `AccountController`). `User#time_zone` returns the matching
   `ActiveSupport::TimeZone`, and `User#todays_tag_name` returns the current day name (e.g. `"monday"`)
   in that zone — it is used by `PagesController` to pick the active day tag. `Tag.todays_name(time_zone)`
   and the `Tag.today_tag` scope accept an optional time zone (defaulting to the current user's).
@@ -160,6 +160,6 @@ controllers live in `app/javascript/controllers`.
 - `bookmarks_favicon_proxy` (nested under `bookmarks`) — serves/proxies cached favicon images.
 - `tags#search` — tag autocomplete endpoint.
 - `pages#search` — search across pages (bookmarks/tags).
-- `settings#show`/`settings#update` — the Settings page, where the user picks their time zone.
+- `account#index`/`account#update` — the Account page: time zone, plus links to bookmark import/export.
 - `import_bookmarks` — Netscape HTML bookmark import flow.
 - `export_bookmarks` — bookmark export flow.
