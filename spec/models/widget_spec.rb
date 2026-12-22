@@ -91,4 +91,85 @@ RSpec.describe Widget, type: :model do
       expect(cursor).to be_nil
     end
   end
+
+  describe "extra tags" do
+    let(:a) { create(:tag, user: user, name: "a") }
+    let(:b) { create(:tag, user: user, name: "b") }
+    let(:c) { create(:tag, user: user, name: "c") }
+    let!(:bookmarks) do
+      { none: [], a: [ a ], b: [ b ], both: [ a, b ] }.to_h do |key, tags|
+        [ key, create(:bookmark, user: user, url: "https://#{key}.example.com", tags: tags) ]
+      end
+    end
+
+    def shown(widget)
+      widget.bookmarks.map { |bookmark| bookmarks.key(bookmark) }.compact.sort
+    end
+
+    {
+      "and" => %i[both],
+      "or" => %i[a b both],
+      "nand" => %i[a b none],
+      "nor" => %i[none],
+      "xor" => %i[a b],
+      "xnor" => %i[both none]
+    }.each do |operator, expected|
+      it "combines tags with #{operator.upcase}" do
+        widget = create(:tag_widget, page: page, tag: a, widget_tags_attributes: [ { operator: operator, tag_id: b.id } ])
+        expect(shown(widget)).to eq(expected)
+        expect(widget.title).to eq("#a #{operator.upcase} #b")
+      end
+    end
+
+    it "combines more than two tags from left to right" do
+      only_c = create(:bookmark, user: user, url: "https://c.example.com", tags: [ c ])
+      widget = create(:tag_widget, page: page, tag: a, widget_tags_attributes: [ { operator: "and", tag_id: b.id }, { operator: "or", tag_id: c.id } ])
+
+      expect(widget.bookmarks).to contain_exactly(bookmarks[:both], only_c)
+      expect(widget.title).to eq("(#a AND #b) OR #c")
+    end
+
+    it "combines today's tag with extra tags" do
+      monday = user.tags.find_by!(name: "monday")
+      work = create(:bookmark, user: user, url: "https://work.example.com", tags: [ monday, a ])
+      create(:bookmark, user: user, url: "https://play.example.com", tags: [ monday ])
+      widget = create(:today_widget, page: page, widget_tags_attributes: [ { operator: "and", tag_id: a.id } ])
+
+      travel_to Time.utc(2026, 12, 6, 23, 30) do
+        expect(widget.bookmarks).to eq([ work ])
+        expect(widget.title).to eq("#monday AND #a")
+      end
+    end
+
+    it "treats a missing today's tag as matching nothing" do
+      user.tags.find_by!(name: "monday").destroy!
+      widget = create(:today_widget, page: page, widget_tags_attributes: [ { operator: "nor", tag_id: b.id } ])
+
+      travel_to Time.utc(2026, 12, 6, 23, 30) do
+        expect(shown(widget)).to eq(%i[a none])
+      end
+    end
+
+    it "requires the user's own tags and known operators, and at most #{Widget::MAX_EXTRA_TAGS} of them" do
+      other_tag = create(:tag, user: create(:user, :with_faker_email))
+      expect(build(:tag_widget, page: page, widget_tags_attributes: [ { operator: "and", tag_id: other_tag.id } ])).not_to be_valid
+      expect(build(:tag_widget, page: page, widget_tags_attributes: [ { operator: "implies", tag_id: b.id } ])).not_to be_valid
+      too_many = Array.new(Widget::MAX_EXTRA_TAGS + 1) { { operator: "or", tag_id: b.id } }
+      expect(build(:tag_widget, page: page, widget_tags_attributes: too_many)).not_to be_valid
+    end
+
+    it "combines a feed widget's tag with extra tags" do
+      widget = create(:feed_widget, page: page, tag: a, widget_tags_attributes: [ { operator: "xor", tag_id: b.id } ])
+      articles = %i[none a b both].index_with { create(:feed_article, bookmark: bookmarks[it]) }
+
+      expect(widget.feed_page.first).to contain_exactly(articles[:a], articles[:b])
+      expect(widget.title).to eq("#a XOR #b")
+    end
+
+    it "loses an extra tag when the tag is deleted" do
+      widget = create(:tag_widget, page: page, tag: a, widget_tags_attributes: [ { operator: "or", tag_id: b.id } ])
+      b.destroy!
+      expect(widget.reload.widget_tags).to be_empty
+    end
+  end
 end

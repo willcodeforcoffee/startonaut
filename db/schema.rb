@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_130000) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -148,6 +148,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  create_table "widget_tags", force: :cascade do |t|
+    t.integer "widget_id", null: false
+    t.integer "tag_id", null: false
+    t.string "operator", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tag_id"], name: "index_widget_tags_on_tag_id"
+    t.index ["widget_id"], name: "index_widget_tags_on_widget_id"
+  end
+
   create_table "widgets", force: :cascade do |t|
     t.integer "page_id", null: false
     t.integer "tag_id"
@@ -168,6 +178,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
   add_foreign_key "pages", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "tags", "users"
+  add_foreign_key "widget_tags", "tags", on_delete: :cascade
+  add_foreign_key "widget_tags", "widgets", on_delete: :cascade
   add_foreign_key "widgets", "pages"
   add_foreign_key "widgets", "tags"
 end

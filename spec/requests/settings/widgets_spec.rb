@@ -88,7 +88,7 @@ RSpec.describe "/settings/pages/:page_id/widgets", type: :request do
     get edit_settings_page_path(page)
 
     forms = Nokogiri::HTML(response.body).css("form[data-controller='modified-form']")
-    expect(forms.size).to eq(2)
+    expect(forms.size).to eq(3)
     forms.each do |form|
       expect(form.at_css("input[type=submit][data-modified-form-target='submit']")[:value]).to eq("Save")
       expect(form.at_css("[data-modified-form-target='indicator'][role=status]")).to be_present
@@ -100,6 +100,51 @@ RSpec.describe "/settings/pages/:page_id/widgets", type: :request do
     widget = create(:tag_widget, page: page)
     patch "#{widgets_path}/#{widget.id}", params: { widget: { tag_id: tag.id } }
     expect(widget.reload.tag).to eq(tag)
+  end
+
+  it "adds, changes and removes extra tags" do
+    widget = create(:tag_widget, page: page)
+    other = create(:tag, user: user, name: "other")
+    patch "#{widgets_path}/#{widget.id}", params: { widget: { widget_tags_attributes: {
+      "1" => { operator: "or", tag_id: tag.id }, "2" => { operator: "xor", tag_id: other.id }
+    } } }
+    expect(widget.reload.widget_tags.map { [ it.operator, it.tag ] }).to eq([ [ "or", tag ], [ "xor", other ] ])
+
+    get edit_settings_page_path(page)
+    rows = Nokogiri::HTML(response.body).css("##{ActionView::RecordIdentifier.dom_id(widget)} [data-extra-tags-target='row']")
+    expect(rows.size).to eq(3) # two saved rows and the template
+    expect(rows.first.at_css("select option[selected]")[:value]).to eq("or")
+
+    first, second = widget.widget_tags
+    patch "#{widgets_path}/#{widget.id}", params: { widget: { widget_tags_attributes: {
+      "0" => { id: first.id, operator: "nand", tag_id: other.id }, "1" => { id: second.id, _destroy: "1" }
+    } } }
+    expect(widget.reload.widget_tags.map { [ it.operator, it.tag ] }).to eq([ [ "nand", other ] ])
+  end
+
+  it "does not change another widget's extra tags" do
+    other_widget = create(:tag_widget, page: create(:page, user: other_user))
+    other_widget.widget_tags.create!(operator: "and", tag: other_widget.tag)
+    widget = create(:tag_widget, page: page)
+
+    patch "#{widgets_path}/#{widget.id}", params: { widget: { widget_tags_attributes: { "0" => { id: other_widget.widget_tags.first.id, _destroy: "1" } } } }
+    expect(response).to have_http_status(:not_found)
+    expect(other_widget.widget_tags.reload.size).to eq(1)
+  end
+
+  it "adds extra tags to a feed widget" do
+    widget = create(:feed_widget, page: page)
+    patch "#{widgets_path}/#{widget.id}", params: { widget: { per_page: 5, widget_tags_attributes: { "0" => { operator: "or", tag_id: tag.id } } } }
+    expect([ widget.reload.per_page, widget.widget_tags.map(&:tag) ]).to eq([ 5, [ tag ] ])
+
+    get edit_settings_page_path(page)
+    expect(Nokogiri::HTML(response.body).css("##{ActionView::RecordIdentifier.dom_id(widget)} [data-extra-tags-target='row']").size).to eq(2)
+  end
+
+  it "adds extra tags to a today widget" do
+    widget = create(:today_widget, page: page)
+    patch "#{widgets_path}/#{widget.id}", params: { widget: { widget_tags_attributes: { "0" => { operator: "and", tag_id: tag.id } } } }
+    expect(widget.reload.widget_tags.map(&:tag)).to eq([ tag ])
   end
 
   it "removes a widget" do

@@ -1,0 +1,8 @@
+<div class="flex flex-wrap items-center gap-2 pl-6" data-extra-tags-target="row" data-new-record="<%= form.object.new_record? %>">
+  <%= form.select :operator, WidgetTag::OPERATORS.keys.map { [ it.upcase, it ] }, {},
+        id: nil, label: false, wrapper_class: "!mb-0", class: "!w-auto", aria: { label: "Combine with" } %>
+  <%= form.select :tag_id, tag_options, {},
+        id: nil, label: false, wrapper_class: "!mb-0", class: "!w-auto", aria: { label: "Extra tag" } %>
+  <%= form.hidden_field :_destroy, id: nil, data: { extra_tags_target: "destroy" } %>
+  <button type="button" class="rounded-md px-3 py-2 bg-slate-500 hover:bg-slate-600" data-action="extra-tags#remove" aria-label="Remove tag">✕</button>
+</div>

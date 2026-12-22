@@ -1,6 +1,6 @@
 <%= turbo_frame_tag dom_id(page, :widgets), class: "block mt-10" do %>
   <%
-    widgets = page.widgets.includes(:tag).to_a
+    widgets = page.widgets.includes(:tag, widget_tags: :tag).to_a
     tag_options = Current.user.tags.order(:name).pluck(:name, :id)
     # Widgets that show a tag can't be added until the user has one
     type_options = Widget::TYPES.map(&:constantize).select { |type| tag_options.any? || !type.tagged? }
@@ -26,27 +26,46 @@
           <span class="cursor-grab select-none touch-none px-2 text-2xl text-baby-powder-300" data-widget-sort-handle title="Drag to reorder" aria-hidden="true">⠿</span>
           <div class="grow">
             <% if widget.is_a?(TagWidget) %>
-              <%= form_with model: widget, scope: :widget, url: settings_page_widget_path(page, widget), class: "flex flex-wrap items-center gap-2",
+              <%= form_with model: widget, scope: :widget, url: settings_page_widget_path(page, widget), class: "flex flex-col gap-2",
                     data: { controller: "modified-form", action: "input->modified-form#update change->modified-form#update" } do |form| %>
-                <strong class="font-medium">Tag</strong>
-                <%= form.select :tag_id, options_for_select(tag_options, widget.tag_id), {},
-                      id: dom_id(widget, :tag_id), label: false, wrapper_class: "!mb-0", autofocus: focus_tag, aria: { label: "Tag" } %>
-                <%= render "settings/pages/widget_save", form: form, widget: widget %>
+                <div class="flex flex-wrap items-center gap-2">
+                  <strong class="font-medium">Tag</strong>
+                  <%= form.select :tag_id, options_for_select(tag_options, widget.tag_id), {},
+                        id: dom_id(widget, :tag_id), label: false, wrapper_class: "!mb-0", autofocus: focus_tag, aria: { label: "Tag" } %>
+                </div>
+                <%= render "settings/pages/extra_tags", form: form, tag_options: tag_options if tag_options.any? %>
+                <div class="flex flex-wrap items-center gap-2">
+                  <%= render "settings/pages/widget_save", form: form, widget: widget %>
+                </div>
               <% end %>
             <% elsif widget.is_a?(FeedWidget) %>
-              <%= form_with model: widget, scope: :widget, url: settings_page_widget_path(page, widget), class: "flex flex-wrap items-center gap-2",
+              <%= form_with model: widget, scope: :widget, url: settings_page_widget_path(page, widget), class: "flex flex-col gap-2",
                     data: { controller: "modified-form", action: "input->modified-form#update change->modified-form#update" } do |form| %>
-                <strong class="font-medium">Feed</strong>
-                <%= form.select :tag_id, options_for_select(tag_options, widget.tag_id), {},
-                      id: dom_id(widget, :tag_id), label: false, wrapper_class: "!mb-0", autofocus: focus_tag, aria: { label: "Tag" } %>
-                <%= form.number_field :per_page, id: dom_id(widget, :per_page), min: 1, max: FeedWidget::MAX_PER_PAGE, required: true,
-                      label: false, wrapper_class: "!mb-0", class: "!w-24", aria: { label: "Articles per page" } %>
-                <span class="text-baby-powder-300">per page</span>
-                <%= render "settings/pages/widget_save", form: form, widget: widget %>
+                <div class="flex flex-wrap items-center gap-2">
+                  <strong class="font-medium">Feed</strong>
+                  <%= form.select :tag_id, options_for_select(tag_options, widget.tag_id), {},
+                        id: dom_id(widget, :tag_id), label: false, wrapper_class: "!mb-0", autofocus: focus_tag, aria: { label: "Tag" } %>
+                  <%= form.number_field :per_page, id: dom_id(widget, :per_page), min: 1, max: FeedWidget::MAX_PER_PAGE, required: true,
+                        label: false, wrapper_class: "!mb-0", class: "!w-24", aria: { label: "Articles per page" } %>
+                  <span class="text-baby-powder-300">per page</span>
+                </div>
+                <%= render "settings/pages/extra_tags", form: form, tag_options: tag_options %>
+                <div class="flex flex-wrap items-center gap-2">
+                  <%= render "settings/pages/widget_save", form: form, widget: widget %>
+                </div>
               <% end %>
             <% else %>
-              <strong class="font-medium">Today</strong>
-              <span class="text-baby-powder-300">today's tag, currently #<%= widget.tag_name %></span>
+              <%= form_with model: widget, scope: :widget, url: settings_page_widget_path(page, widget), class: "flex flex-col gap-2",
+                    data: { controller: "modified-form", action: "input->modified-form#update change->modified-form#update" } do |form| %>
+                <div class="flex flex-wrap items-center gap-2">
+                  <strong class="font-medium">Today</strong>
+                  <span class="text-baby-powder-300">today's tag, currently #<%= widget.tag_name %></span>
+                </div>
+                <%= render "settings/pages/extra_tags", form: form, tag_options: tag_options if tag_options.any? %>
+                <div class="flex flex-wrap items-center gap-2">
+                  <%= render "settings/pages/widget_save", form: form, widget: widget %>
+                </div>
+              <% end %>
             <% end %>
           </div>
           <%= form_with url: move_settings_page_widget_path(page, widget), method: :patch, class: "flex gap-1" do %>

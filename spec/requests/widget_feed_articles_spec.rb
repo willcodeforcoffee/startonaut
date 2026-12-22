@@ -55,6 +55,12 @@ RSpec.describe "Feed widget articles", type: :request do
     expect(frame_ids.map { it[/\A[a-z_]+_\d+/] }).to eq([ "feed_widget_#{widget.id}", "feed_widget_#{other.id}" ])
   end
 
+  it "titles the widget and its Load more link with the combined tags" do
+    widget.widget_tags.create!(operator: "or", tag: create(:tag, user: user, name: "extra"))
+    get "/pages/news"
+    expect(response.body).to include("##{widget.tag.name} OR #extra feed</h2>", %(aria-label="Load more articles from ##{widget.tag.name} OR #extra"))
+  end
+
   it "says when there are no articles" do
     widget.update!(tag: create(:tag, user: user, name: "empty"))
     get "/pages/news"

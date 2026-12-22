@@ -80,6 +80,7 @@ Tag -> belongs_to :user; has_and_belongs_to_many :bookmarks
 FeedArticle -> belongs_to :bookmark  (unique guid per bookmark)
 Page -> belongs_to :user; has_many :widgets
 Widget (STI: TagWidget, TodayWidget, FeedWidget) -> belongs_to :page; belongs_to :tag (TagWidget/FeedWidget)
+WidgetTag -> belongs_to :widget, :tag  (an extra tag of a widget, with a logical operator)
 ```
 
 - `Bookmark#tag_list=` accepts a comma-separated string, splitting/downcasing/`find_or_create_by`-ing
@@ -109,6 +110,11 @@ Users build their own pages from widgets, shown at `/pages/:segment` (`pages#sho
   editor's "Add widget" type dropdown, labelled by `model_name.human`), and add its settings row to
   `settings/pages/_widgets.html.erb`. Override `self.tagged?` to `true` if it shows one of the user's
   tags: it then starts on the user's first tag and must keep one of theirs.
+- A widget's bookmarks are those with its tag (`#primary_tag_id`; today's tag for `TodayWidget`), combined
+  **left to right** with its `widget_tags` via AND/OR/NAND/NOR/XOR/XNOR (`WidgetTag::OPERATORS`, built
+  into one SQL condition of `EXISTS` subqueries): `a AND b OR c` is `(a AND b) OR c`, which `Widget#title`
+  spells out. Extra tags are edited via nested attributes in each widget's editor
+  (`extra_tags_controller.js`), at most `Widget::MAX_EXTRA_TAGS`.
 - `FeedWidget` shows the feed articles of its tag's bookmarks, `per_page` (1–50, default 10) at a time.
   More pages load into nested Turbo Frames from `widget_feed_articles#index` (`/widgets/:id/feed_articles`)
   via a "Load more" link, using the same cursor paging as the Feed page (`FeedArticle.page_before`).

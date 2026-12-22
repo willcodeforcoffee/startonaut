@@ -19,7 +19,7 @@ class PagesController < ApplicationController
   # GET /pages/:segment
   def show
     @page = Current.user.pages.find_by!(segment: params[:segment])
-    @widgets = @page.widgets.includes(:tag)
+    @widgets = @page.widgets.includes(:tag, widget_tags: :tag)
   end
 
   # POST /pages/search

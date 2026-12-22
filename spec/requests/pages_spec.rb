@@ -72,6 +72,15 @@ RSpec.describe "Pages", type: :request do
       end
     end
 
+    it "titles a widget with its combined tags" do
+      widget = FactoryBot.create(:tag_widget, page: page)
+      extra = FactoryBot.create(:tag, user: authentication_user, name: "extra")
+      widget.widget_tags.create!(operator: "nor", tag: extra)
+
+      get "/pages/work"
+      expect(response.body).to include("##{widget.tag.name} NOR #extra</h2>")
+    end
+
     it "responds with 404 for an unknown segment or another user's page" do
       FactoryBot.create(:page, user: FactoryBot.create(:user, :with_faker_email), name: "Secret")
 

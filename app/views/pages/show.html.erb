@@ -9,7 +9,7 @@
       <% if widget.is_a?(FeedWidget) %>
         <%= render "feed_panel", widget: widget %>
       <% else %>
-        <%= render "icon_panel", title: "##{widget.tag_name}", bookmarks: widget.bookmarks.to_a %>
+        <%= render "icon_panel", title: widget.title, bookmarks: widget.bookmarks.to_a %>
       <% end %>
     <% end %>
   <% else %>

@@ -1,4 +1,4 @@
 <%# Save button of a widget's settings form; modified_form_controller.js enables it once a field changes %>
-<%= form.submit "Save", style: :secondary, data: { modified_form_target: "submit" },
+<%= form.submit "Save", style: :primary, data: { modified_form_target: "submit" },
       aria: { label: "Save #{widget.tag_name} widget" } %>
 <span class="text-sm font-medium text-bright-turquoise-300" role="status" data-modified-form-target="indicator"></span>

@@ -5,4 +5,8 @@ class TodayWidget < Widget
   def tag_name
     page.user.todays_tag_name
   end
+
+  def primary_tag_id
+    page.user.tags.find_by(name: tag_name)&.id
+  end
 end

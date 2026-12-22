@@ -1,0 +1,16 @@
+<%# The extra tags of a widget's settings form; extra_tags_controller.js adds and removes rows %>
+<div class="flex flex-col gap-2" data-controller="extra-tags" data-extra-tags-max-value="<%= Widget::MAX_EXTRA_TAGS %>">
+  <%= form.fields_for :widget_tags do |tag_form| %>
+    <%= render "settings/pages/extra_tag", form: tag_form, tag_options: tag_options %>
+  <% end %>
+  <template data-extra-tags-target="template">
+    <%= form.fields_for :widget_tags, WidgetTag.new, child_index: "NEW_RECORD" do |tag_form| %>
+      <%= render "settings/pages/extra_tag", form: tag_form, tag_options: tag_options %>
+    <% end %>
+  </template>
+  <div>
+    <button type="button" class="text-bright-turquoise-300 hover:underline" data-extra-tags-target="add" data-action="extra-tags#add">
+      + Add tag
+    </button>
+  </div>
+</div>

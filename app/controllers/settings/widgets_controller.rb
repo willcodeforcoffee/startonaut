@@ -18,7 +18,7 @@ class Settings::WidgetsController < ApplicationController
   end
 
   def update
-    @widget.assign_attributes(params.expect(widget: [ :tag_id, :per_page ]))
+    @widget.assign_attributes(params.expect(widget: [ :tag_id, :per_page, widget_tags_attributes: [ [ :id, :operator, :tag_id, :_destroy ] ] ]))
     save_and_redirect @widget
   end
 

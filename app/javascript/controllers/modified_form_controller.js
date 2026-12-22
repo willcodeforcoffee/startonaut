@@ -1,26 +1,23 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Enables a form's Save button, and shows a "Modified" indicator, only while one of its fields
-// differs from the value it was rendered with. Without JavaScript the button simply stays enabled.
+// Enables a form's Save button, and shows a "Modified" indicator, only while what it would submit
+// differs from what it was rendered with (so added and removed fields count as changes too).
+// Without JavaScript the button simply stays enabled.
 export default class extends Controller {
   static targets = ["submit", "indicator"];
 
   connect() {
+    this.saved = this.serialize();
     this.update();
   }
 
   update() {
-    const modified = Array.from(this.element.elements).some(isModified);
+    const modified = this.serialize() !== this.saved;
     this.submitTarget.disabled = !modified;
     this.indicatorTarget.textContent = modified ? "Modified" : "";
   }
-}
 
-function isModified(field) {
-  if (field.disabled || field.type === "hidden" || field.type === "submit") return false;
-  if (field instanceof HTMLSelectElement) {
-    return Array.from(field.options).some((option) => option.selected !== option.defaultSelected);
+  serialize() {
+    return new URLSearchParams(new FormData(this.element)).toString();
   }
-  if (field.type === "checkbox" || field.type === "radio") return field.checked !== field.defaultChecked;
-  return field.value !== field.defaultValue;
 }
