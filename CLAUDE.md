@@ -79,7 +79,7 @@ Bookmark -> belongs_to :user; has_and_belongs_to_many :tags; has_many :feed_arti
 Tag -> belongs_to :user; has_and_belongs_to_many :bookmarks
 FeedArticle -> belongs_to :bookmark  (unique guid per bookmark)
 Page -> belongs_to :user; has_many :widgets
-Widget (STI: TagWidget, TodayWidget) -> belongs_to :page; belongs_to :tag (TagWidget only)
+Widget (STI: TagWidget, TodayWidget, FeedWidget) -> belongs_to :page; belongs_to :tag (TagWidget/FeedWidget)
 ```
 
 - `Bookmark#tag_list=` accepts a comma-separated string, splitting/downcasing/`find_or_create_by`-ing
@@ -105,8 +105,13 @@ Users build their own pages from widgets, shown at `/pages/:segment` (`pages#sho
   same rule, so change both together. Build links with `page_path(page.segment)`, not `page_path(page)`.
 - `Page#home` marks the page `/` redirects to (at most one per user); without one, users land on the
   built-in Start Page (`pages#index`).
-- To add a widget, subclass `Widget` with a `#tag_name`, add it to `Widget::TYPES`, and add it to
-  `settings/pages/_widgets.html.erb`.
+- To add a widget, subclass `Widget` with a `#tag_name`, add it to `Widget::TYPES` (which fills the
+  editor's "Add widget" type dropdown, labelled by `model_name.human`), and add its settings row to
+  `settings/pages/_widgets.html.erb`. Override `self.tagged?` to `true` if it shows one of the user's
+  tags: it then starts on the user's first tag and must keep one of theirs.
+- `FeedWidget` shows the feed articles of its tag's bookmarks, `per_page` (1–50, default 10) at a time.
+  More pages load into nested Turbo Frames from `widget_feed_articles#index` (`/widgets/:id/feed_articles`)
+  via a "Load more" link, using the same cursor paging as the Feed page (`FeedArticle.page_before`).
 - Widgets are reordered with buttons or by dragging (SortableJS, vendored in `vendor/javascript`).
 
 ### Feed Reader

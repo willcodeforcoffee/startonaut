@@ -21,6 +21,51 @@ RSpec.describe "/settings/pages/:page_id/widgets", type: :request do
     expect(response).to have_http_status(:success)
   end
 
+  it "adds a widget of the type chosen in the editor, starting on the first tag" do
+    tag
+    create(:tag, user: user, name: "aaa")
+    get edit_settings_page_path(page)
+    html = Nokogiri::HTML(response.body)
+    expect(html.css("#new_widget_type option").map { [ it.text, it[:value] ] })
+      .to eq([ [ "Tag widget", "TagWidget" ], [ "Today widget", "TodayWidget" ], [ "Feed widget", "FeedWidget" ] ])
+    expect(html.css("input[type=submit][value^='Add']").map { it[:value] }).to eq([ "Add widget" ])
+
+    post widgets_path, params: { widget: { type: "FeedWidget" } }
+    widget = page.widgets.sole
+    expect([ widget.class, widget.tag.name, widget.per_page ]).to eq([ FeedWidget, "aaa", 10 ])
+
+    follow_redirect!
+    expect(Nokogiri::HTML(response.body).at_css("##{ActionView::RecordIdentifier.dom_id(widget, :tag_id)}")[:autofocus]).to be_present
+  end
+
+  it "offers only widgets without a tag when the user has no tags" do
+    user.tags.destroy_all
+    get edit_settings_page_path(page)
+    expect(Nokogiri::HTML(response.body).css("#new_widget_type option").map(&:text)).to eq([ "Today widget" ])
+  end
+
+  it "adds a feed widget with a number of articles per page" do
+    post widgets_path, params: { widget: { type: "FeedWidget", tag_id: tag.id, per_page: 5 } }
+
+    widget = page.widgets.sole
+    expect(widget).to be_a(FeedWidget)
+    expect([ widget.tag, widget.per_page ]).to eq([ tag, 5 ])
+
+    get edit_settings_page_path(page)
+    expect(response.body).to include(%(value="5"))
+  end
+
+  it "changes the articles per page of a feed widget" do
+    widget = create(:feed_widget, page: page)
+    patch "#{widgets_path}/#{widget.id}", params: { widget: { tag_id: tag.id, per_page: 20 } }
+    expect([ widget.reload.tag, widget.per_page ]).to eq([ tag, 20 ])
+
+    patch "#{widgets_path}/#{widget.id}", params: { widget: { per_page: 500 } }
+    follow_redirect!
+    expect(response.body).to include("Articles per page must be in 1..50")
+    expect(widget.reload.per_page).to eq(20)
+  end
+
   it "rejects unknown widget types" do
     [ "User", "Widget", "" ].each do |type|
       expect { post widgets_path, params: { widget: { type: type } } }.not_to change(Widget, :count)
@@ -34,6 +79,21 @@ RSpec.describe "/settings/pages/:page_id/widgets", type: :request do
 
     expect(response.body).to include("Tag must be one of your tags")
     expect(page.widgets).to be_empty
+  end
+
+  it "gives each widget's settings a Save button with a modified indicator" do
+    create(:tag_widget, page: page)
+    create(:feed_widget, page: page)
+    create(:today_widget, page: page)
+    get edit_settings_page_path(page)
+
+    forms = Nokogiri::HTML(response.body).css("form[data-controller='modified-form']")
+    expect(forms.size).to eq(2)
+    forms.each do |form|
+      expect(form.at_css("input[type=submit][data-modified-form-target='submit']")[:value]).to eq("Save")
+      expect(form.at_css("[data-modified-form-target='indicator'][role=status]")).to be_present
+    end
+    expect(response.body).not_to include("Change tag")
   end
 
   it "changes the tag of a widget" do

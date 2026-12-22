@@ -21,13 +21,13 @@ class FeedArticle < ApplicationRecord
   # Returns one page of articles older than the cursor (the first page when the cursor is
   # blank or invalid) and the cursor for the next page, which is nil on the last page.
   # Call it on a relation ordered by recent_first.
-  def self.page_before(cursor)
+  def self.page_before(cursor, per_page: PAGE_SIZE)
     published_at, id = parse_cursor(cursor)
     scope = published_at ? before_cursor(published_at, id) : all
-    articles = scope.limit(PAGE_SIZE + 1).to_a
+    articles = scope.limit(per_page + 1).to_a
 
-    if articles.size > PAGE_SIZE
-      articles = articles.first(PAGE_SIZE)
+    if articles.size > per_page
+      articles = articles.first(per_page)
       [ articles, articles.last.cursor ]
     else
       [ articles, nil ]

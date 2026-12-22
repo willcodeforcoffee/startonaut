@@ -28,6 +28,9 @@ Rails.application.routes.draw do
     end
   end
   resources :feed_articles, only: [ :index ]
+  resources :widgets, only: [] do
+    resources :feed_articles, only: [ :index ], controller: "widget_feed_articles"
+  end
 
   namespace :admin do
     resources :users, only: [ :index ]

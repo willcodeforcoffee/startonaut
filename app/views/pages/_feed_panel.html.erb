@@ -1,0 +1,5 @@
+<% feed_articles, next_cursor = widget.feed_page %>
+<section class="w-full p-4 mb-6 border border-rich-black-900 rounded-sm bg-linear-to-r from-rich-black-950 from-75% to-rich-black-900" aria-labelledby="<%= dom_id widget, :title %>">
+  <h2 id="<%= dom_id widget, :title %>" class="font-semibold text-2xl mb-4 mr-6">#<%= widget.tag_name %> feed</h2>
+  <%= render "widget_feed_articles/page", widget: widget, feed_articles: feed_articles, cursor: nil, next_cursor: next_cursor %>
+</section>

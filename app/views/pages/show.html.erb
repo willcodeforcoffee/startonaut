@@ -6,7 +6,11 @@
   </div>
   <% if @widgets.any? %>
     <% @widgets.each do |widget| %>
-      <%= render "icon_panel", title: "##{widget.tag_name}", bookmarks: widget.bookmarks.to_a %>
+      <% if widget.is_a?(FeedWidget) %>
+        <%= render "feed_panel", widget: widget %>
+      <% else %>
+        <%= render "icon_panel", title: "##{widget.tag_name}", bookmarks: widget.bookmarks.to_a %>
+      <% end %>
     <% end %>
   <% else %>
     <p class="text-center my-10">This page has no widgets yet.</p>

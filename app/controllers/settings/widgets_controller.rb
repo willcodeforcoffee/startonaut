@@ -5,13 +5,20 @@ class Settings::WidgetsController < ApplicationController
   before_action :set_widget, only: %i[ update destroy move ]
 
   def create
-    save_and_redirect @page.widgets.new(params.expect(widget: [ :type, :tag_id ]))
+    widget = @page.widgets.new(params.expect(widget: [ :type, :tag_id, :per_page ]))
+    if widget.save
+      # Put keyboard focus on the new widget's tag, which starts as the first one
+      flash[:focus_widget] = { "id" => widget.id, "field" => "tag_id" } if widget.tagged?
+    else
+      flash[:alert] = widget.errors.full_messages.to_sentence
+    end
+    redirect_to_editor
   rescue ActiveRecord::SubclassNotFound
     head :unprocessable_content
   end
 
   def update
-    @widget.assign_attributes(params.expect(widget: [ :tag_id ]))
+    @widget.assign_attributes(params.expect(widget: [ :tag_id, :per_page ]))
     save_and_redirect @widget
   end
 

@@ -1,0 +1,21 @@
+<%# One page of a feed widget's articles, ending in a frame whose "Load more" link replaces it with the next page %>
+<%= turbo_frame_tag widget_feed_page_frame_id(widget, cursor), target: "_top", class: "block space-y-4" do %>
+  <% feed_articles.each do |feed_article| %>
+    <%= render "feed_articles/feed_article", feed_article: feed_article, show_source: true, description_length: 200 %>
+  <% end %>
+  <% if next_cursor %>
+    <% next_frame_id = widget_feed_page_frame_id(widget, next_cursor) %>
+    <%= turbo_frame_tag next_frame_id, target: "_top", class: "group block space-y-4" do %>
+      <div class="text-center">
+        <%= default_link_to "Load more", widget_feed_articles_path(widget, before: next_cursor),
+              data: { turbo_frame: next_frame_id },
+              class: "group-aria-busy:opacity-50 group-aria-busy:pointer-events-none",
+              aria: { label: "Load more articles from ##{widget.tag_name}" } %>
+      </div>
+    <% end %>
+  <% elsif cursor.present? %>
+    <p class="text-center text-baby-powder-300">No more articles.</p>
+  <% elsif feed_articles.empty? %>
+    <p class="text-baby-powder-300">No articles from bookmarks with this tag yet.</p>
+  <% end %>
+<% end %>

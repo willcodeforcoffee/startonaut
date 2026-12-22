@@ -3,6 +3,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :bookmarks, dependent: :destroy
   has_many :pages, dependent: :destroy
+  has_many :widgets, through: :pages
   has_many :tags, dependent: :destroy
 
   validates :email_address, presence: true, uniqueness: true
